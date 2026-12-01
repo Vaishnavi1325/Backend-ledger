@@ -7,9 +7,9 @@ const tokenBlackListModel = require('../models/blackList.model');
 const AppError = require('../utils/AppError');
 const crypto = require('crypto');
 
-// Creates the signed login token (JWT) for a user.
+// Creates the signed login token (JWT) for a user with unique jti (token ID)
 function generateAuthToken(userId) {
-    return jwt.sign({ userId: userId }, process.env.JWT_SECRET, { expiresIn: "3d" });
+    return jwt.sign({ userId: userId, jti: crypto.randomUUID() }, process.env.JWT_SECRET, { expiresIn: "3d" });
 }
 
 /**

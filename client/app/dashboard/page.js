@@ -15,29 +15,29 @@ import { AdminPanel } from "@/components/admin/AdminPanel";
 import { Button } from "@/components/ui/button";
 import { Send, Plus, RefreshCw } from "lucide-react";
 export default function DashboardPage() {
-    const { user, isAuthenticated } = useAuth();
+    const { user, isAuthenticated, isLoading } = useAuth();
     const router = useRouter();
     const [transferModalOpen, setTransferModalOpen] = useState(false);
     const [selectedFromAccountId, setSelectedFromAccountId] = useState();
     const [depositModalOpen, setDepositModalOpen] = useState(false);
     const [selectedDepositAccountId, setSelectedDepositAccountId] = useState();
-    // Redirect unauthenticated visitors to login
+    // Redirect unauthenticated visitors to login ONLY after checking stored session
     useEffect(() => {
-        if (!isAuthenticated) {
+        if (!isLoading && !isAuthenticated) {
             router.push("/login");
         }
-    }, [isAuthenticated, router]);
+    }, [isLoading, isAuthenticated, router]);
     // Fetch Accounts with live ledger balances
     const { data: accounts, isLoading: isLoadingAccounts, refetch: refetchAccounts, } = useQuery({
         queryKey: ["accounts"],
         queryFn: getUserAccounts,
-        enabled: isAuthenticated,
+        enabled: isAuthenticated && !isLoading,
     });
     // Fetch Account Summary and Analytics
     const { data: summary, isLoading: isLoadingSummary, refetch: refetchSummary, isRefetching, } = useQuery({
         queryKey: ["account-summary"],
         queryFn: getAccountSummary,
-        enabled: isAuthenticated,
+        enabled: isAuthenticated && !isLoading,
     });
     function handleOpenTransfer(fromAccountId) {
         setSelectedFromAccountId(fromAccountId);
@@ -50,6 +50,16 @@ export default function DashboardPage() {
     function handleRefreshAll() {
         refetchAccounts();
         refetchSummary();
+    }
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-muted/20 flex flex-col items-center justify-center">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                    <p className="text-xs text-muted-foreground animate-pulse">Restoring banking session...</p>
+                </div>
+            </div>
+        );
     }
     if (!isAuthenticated || !user) {
         return null;
