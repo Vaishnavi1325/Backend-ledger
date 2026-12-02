@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log*
+.git
+.gitignore
+.env
+.env.*
+client
+test-runner.js
+Dockerfile
+docker-compose.yml
+.dockerignore
