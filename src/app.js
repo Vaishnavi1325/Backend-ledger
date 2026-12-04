@@ -13,6 +13,9 @@ const { generalLimiter } = require('./middlewares/rateLimiter')
 
 const app = express();
 
+// Trust Vercel / reverse proxy X-Forwarded-For headers for express-rate-limit
+app.set('trust proxy', 1);
+
 // Set HTTP security headers with Cross-Origin Resource Policy configured for dev frontend
 app.use(helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" }
@@ -23,16 +26,22 @@ app.use('/api', generalLimiter)
 
 // Allow the frontend to call this API from the browser.
 // credentials:true lets the auth cookie travel with cross-origin requests.
+const envOrigins = (process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
 const allowedOrigins = [
-    process.env.FRONTEND_URL,
+    ...envOrigins,
     "http://localhost:3000",
     "http://localhost:3001"
-].filter(Boolean)
+]
 
 app.use(cors({
     origin: (origin, callback) => {
         // Allow requests with no origin (like mobile apps, curl, postman)
-        if (!origin || allowedOrigins.includes(origin)) {
+        const normalizedOrigin = origin ? origin.replace(/\/+$/, "") : origin;
+        if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin)) {
             return callback(null, true)
         }
         return callback(new Error("Not allowed by CORS"))
@@ -42,6 +51,10 @@ app.use(cors({
 
 app.use(express.json())
 app.use(cookieParser())
+
+app.get('/', (req, res) => {
+    res.status(200).json({ success: true, status: 'ok', message: 'LedgerBank API is running' })
+})
 
 app.get('/health', (req, res) => {
     res.status(200).json({ success: true, status: 'ok' })

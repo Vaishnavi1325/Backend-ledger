@@ -9,3 +9,5 @@ test-runner.js
 Dockerfile
 docker-compose.yml
 .dockerignore
+api
+vercel.json
