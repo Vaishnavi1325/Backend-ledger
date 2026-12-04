@@ -1,6 +1,8 @@
 # LedgerBank — Full-Stack Double-Entry Banking & Ledger Platform
 
-A full-stack core banking and financial ledger application built with **Node.js, Express 5, MongoDB (Atlas), Next.js 16, React 19, Tailwind CSS, and Docker**.
+**Live Demo:** [https://ledgerbank-app.vercel.app](https://ledgerbank-app.vercel.app)
+
+A full-stack core banking and financial ledger application built with **Node.js, Express 5, MongoDB (Atlas), Next.js 16, React 19, Tailwind CSS, Docker, and Vercel**.
 
 Designed around real-world financial systems principles, every balance in the platform is **derived in real time from an append-only, immutable double-entry ledger** rather than mutating a stored balance column.
 
@@ -41,7 +43,7 @@ Designed around real-world financial systems principles, every balance in the pl
 | **Frontend** | Next.js 16, React 19, TanStack React Query, React Hook Form, Zod, Tailwind CSS v4, Lucide Icons |
 | **Backend** | Node.js 22, Express 5, Mongoose 8, JWT, Bcryptjs, Zod, Helmet, Express Rate Limit, Nodemailer |
 | **Database** | MongoDB Atlas (Cloud Replica Set for ACID transactions) |
-| **DevOps** | Docker (Multi-stage frontend + minimal production backend), Docker Compose |
+| **DevOps & Deployment** | Docker (Multi-stage frontend + minimal production backend), Docker Compose, Vercel |
 
 ---
 
@@ -49,6 +51,9 @@ Designed around real-world financial systems principles, every balance in the pl
 
 ```text
 Backend-ledger-main/
+├── api/
+│   └── index.js                # Vercel serverless Express entrypoint
+├── vercel.json                 # Vercel rewrite config for serverless API routing
 ├── Dockerfile                  # Production Node 22 Alpine backend container
 ├── docker-compose.yml          # Orchestrates backend & frontend (connects to MongoDB Atlas)
 ├── .dockerignore
